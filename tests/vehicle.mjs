@@ -11,3 +11,6 @@ const g=combinedGrip(10,14,10);assert(Math.hypot(g.longitudinal,g.lateral)<=10+1
 
 import {steeringSuite} from '../src/diagnostics.mjs';
 for(const result of steeringSuite()){assert(result.response90Seconds<.15);assert(result.peakG<=1+1e-9);assert(Math.sign(result.actualAngle)===-Math.sign(result.input));}
+
+import {tireLoads,loadGrip,suspensionAxis} from '../src/vehicle.mjs';
+const braking=tireLoads(-1,0),accelerating=tireLoads(1,0);assert(braking.fl+braking.fr>.54);assert(accelerating.rl+accelerating.rr>.46);for(const l of [braking,accelerating,tireLoads(1,2)]){assert(Math.abs(Object.values(l).reduce((a,b)=>a+b,0)-1)<1e-9);assert(Object.values(l).every(n=>n>=0));assert(loadGrip(l)<=1+1e-9)}let p={position:0,velocity:0};for(let i=0;i<240;i++)p=suspensionAxis(p.position,p.velocity,.05,1/120);assert(Math.abs(p.position-.05)<.001);
