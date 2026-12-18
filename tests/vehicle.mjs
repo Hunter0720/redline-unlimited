@@ -22,6 +22,6 @@ import {axleForces} from '../src/vehicle.mjs';
 import {testPlan,labTarget} from '../src/test-suite.mjs';
 import {analyzeRun} from '../src/engineering.mjs';
 for(const wet of [0,.3])for(const a of [-15,0,15])for(const b of [-15,0,15]){const f=axleForces(tireLoads(a/15,b/15),9.81*(1-wet),a,b);assert(f.frontDelivered<=1+1e-9);assert(f.rearDelivered<=1+1e-9);assert(Number.isFinite(f.lateral));}
-assert.equal(testPlan.length,18);assert.equal(new Set(testPlan.map(t=>t.name)).size,18);assert.equal(axleBalance(tireLoads(0,0),9.81,20,0).oversteer,0);
+assert.equal(testPlan.length,20);assert.equal(new Set(testPlan.map(t=>t.name)).size,20);assert.equal(axleBalance(tireLoads(0,0),9.81,20,0).oversteer,0);
 const goal=labTarget({kind:'skidpad'},0,0,{x:0,z:0});assert(Math.abs(Math.hypot(goal.x,goal.z-40)-40)<1e-9);assert(goal.x>0);
 const review=analyzeRun([{test:'Dry skidpad',testTime:.1,frontDelivered:1.1,fps:60}], [{name:'Dry skidpad',duration:2,completed:true,meanRadiusError:3}])[0];assert(review.flags.includes('Delivered axle force exceeds capacity'));assert(review.flags.includes('Incomplete telemetry'));assert(review.flags.includes('Skidpad radius tracking failed'));
