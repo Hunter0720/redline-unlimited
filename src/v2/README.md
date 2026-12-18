@@ -10,9 +10,19 @@ The public entry point is `core/simulation.mjs`. It runs in Node or a browser as
 | controls | Normalize driver input, shape steering response and select stability-control brake interventions. Wheel-slip feedback acts inside the physics solver. |
 | engineering | Expose detached per-tick telemetry snapshots and reproducible engineering tests. |
 | world | Supply surface grip and air density. The initial surface is level dry asphalt. |
-| camera | Reserved for camera controllers that consume pose and velocity. |
-| rendering | Reserved for drawing and interpolation between completed ticks. |
-| audio | Reserved for consumers of engine speed, load, shifts and tire slip. |
+| camera | Follow the vehicle with a damped orbit, speed-dependent distance and look-ahead. |
+| rendering | Draw the temporary coupe, steer and spin each wheel, and style the driving instruments. |
+| audio | Synthesize engine and tire sounds from the latest physics sample. |
+
+## Drive the prototype
+
+From the repository root run `py -m http.server 8000 --bind 127.0.0.1` on Windows or `python3 -m http.server 8000 --bind 127.0.0.1` on macOS or Linux. Open `http://127.0.0.1:8000/v2.html` in a WebGL 2 browser with internet access for the pinned Three.js module. The flat 8 km square ground contains a 20 m wide closed circuit. Reset returns the car to the start straight.
+
+W/S or up/down drive forward/backward. The opposite pedal brakes first and engages the other direction below 0.5 m/s. A/D or left/right steer, Space brakes and R resets. With a standard-mapped controller, use RT/LT, the left stick, A and Y respectively. Click Audio to enable sound. Expand Telemetry to inspect live chassis and wheel channels. The three assist buttons toggle independently and survive a vehicle reset.
+
+The model adapter in `rendering/vehicle.mjs` exposes a root group and a telemetry-driven pose function. Replacement body and wheel meshes should use metres, +Y up and −Z forward. Front steer pivots parent the rolling meshes. The reverse ratio is an estimated 4.8:1. In reverse, telemetry reports gear −1.
+
+With the server running and the repository's Playwright 1.51.1 and matching Chromium installed, run `node tests/v2-prototype.cjs`. The test opens the prototype, checks rendered pixels, drives with keyboard and simulated controller inputs, and exercises telemetry, audio and reset.
 
 ## Run a vehicle
 
@@ -52,4 +62,4 @@ Automatic shifts use road speed and pedal position with hysteresis and a torque 
 | rpm, engineSpeed, engineTorque, gear | Display rpm, crankshaft speed (rad/s), delivered engine torque before gearing (N·m), one-based forward gear |
 | tires | FL, FR, RL, RR with contact position in body coordinates (m), wheel speed (rad/s), wheel-frame longitudinal and lateral forces and normal load (N), longitudinal slip ratio, slip angle (rad), combined traction limit (N), utilization (0–1), drive torque (N·m), brake pressure (Pa), ABS pressure factor and stability brake command |
 
-Force and intervention channels describe the final contact solve of the tick. Position and velocity describe the resulting integrated state. The model targets forward driving on a level surface. Suspension travel, terrain, impacts, reverse gearing, detailed differential dynamics and thermal tire behavior remain future work. Hardware-controller feel and agreement with instrumented vehicle data require separate validation.
+Force and intervention channels describe the final contact solve of the tick. Position and velocity describe the resulting integrated state. The model runs on a level surface. Suspension travel, terrain, impacts, detailed differential dynamics and thermal tire behavior remain future work. Hardware-controller feel and agreement with instrumented vehicle data require separate validation.

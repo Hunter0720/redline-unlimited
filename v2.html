@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redline Unlimited · Proving Ground</title>
+<link rel="stylesheet" href="src/v2/rendering/cockpit.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="road" aria-label="3D driving view"></canvas>
+<header><div><strong>REDLINE<span> UNLIMITED</span></strong><h1>Proving Ground</h1></div>
+<div class="actions"><button id="sound" aria-pressed="false">Audio</button><button id="reset">Reset vehicle</button></div></header>
+<aside><h2>Driver assists</h2><div class="switches"><button data-assist="abs" aria-pressed="true">ABS</button><button data-assist="tc" aria-pressed="true">TC</button><button data-assist="esc" aria-pressed="true">ESC</button></div>
+<details><summary>Telemetry</summary><pre id="telemetry"></pre></details></aside>
+<footer><section class="guide"><h2 id="device">Keyboard</h2><p id="bindings">W / S or ↑ / ↓ drive · A / D or ← / → steer<br>Space brake · R reset</p></section>
+<section class="cluster" aria-label="Vehicle instruments"><div class="rpm"><span id="rpm">750</span> RPM</div><div class="meter"><i id="needle"></i></div><div class="digits"><b id="speed">0</b><span>KM/H</span><div class="gear"><small>GEAR</small><b id="gear">1</b></div></div></section></footer>
+<p id="status" role="status">Loading proving ground…</p>
+<script type="module">import('./src/v2/core/prototype.mjs').catch(error => { document.querySelector('#status').textContent = 'Driving view unavailable. Check WebGL and the Three.js CDN connection.'; console.error(error); });</script>
+</body></html>

@@ -12,7 +12,8 @@ export function chassisStep(s, car, command, assists, road, dt) {
   const rear = weight-front;
   const rearSide = clamp(sideMoment*(1-car.frontRollFraction)/car.rearTrack,-rear/2,rear/2);
   s.transfer = { rearward: transfer, frontRightward: frontSide, rearRightward: rearSide };
-  const spin = Math.max(s.wheels[2].slipRatio,s.wheels[3].slipRatio);
+  const direction = Math.sign(s.gear);
+  const spin = Math.max(direction*s.wheels[2].slipRatio,direction*s.wheels[3].slipRatio);
   const cut = assists.tc ? clamp((spin-.09)*4.2,0,.96) : 0;
   s.throttleApplied = command.throttle*(1-cut);
   const torque = drive(s,car,s.throttleApplied,dt);

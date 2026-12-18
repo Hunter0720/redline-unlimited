@@ -13,12 +13,13 @@ function torqueAt(curve, speed) {
 }
 
 export function drive(s, car, throttle, dt) {
-  const axle = Math.max(0, (s.wheels[2].omega + s.wheels[3].omega) / 2);
-  const coupled = axle * car.finalDrive * car.ratios[s.gear-1];
+  const ratio = () => s.gear < 0 ? -car.reverseRatio : car.ratios[s.gear-1];
+  const axle = (s.wheels[2].omega + s.wheels[3].omega) / 2;
+  const coupled = Math.max(0, axle * car.finalDrive * ratio());
   const target = Math.max((750 + 1650*throttle)*rpmToRad, coupled);
   s.engineSpeed += (target-s.engineSpeed) * (1-Math.exp(-dt/.065));
   s.shiftCooldown = Math.max(0, s.shiftCooldown-dt);
-  if (s.shiftCooldown === 0) {
+  if (s.gear > 0 && s.shiftCooldown === 0) {
     const roadSpeed = Math.abs(s.u) / car.radius * car.finalDrive;
     const up = (3400+3650*throttle)*rpmToRad;
     if (s.gear < car.ratios.length && roadSpeed*car.ratios[s.gear-1] > up) s.gear++;
@@ -34,6 +35,6 @@ export function drive(s, car, throttle, dt) {
     const delivery = 1 - .82*Math.sin(Math.PI*phase);
     const limiter = clamp((7700*rpmToRad-s.engineSpeed)/(250*rpmToRad),0,1);
     s.engineTorque = torqueAt(car.torqueCurve,s.engineSpeed)*throttle*limiter;
-    return s.engineTorque*delivery*car.ratios[s.gear-1]*car.finalDrive*car.efficiency;
+    return s.engineTorque*delivery*ratio()*car.finalDrive*car.efficiency;
   }
 }

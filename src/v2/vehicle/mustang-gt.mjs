@@ -7,7 +7,7 @@ export function mustangGT() {
     ratios: [4.696, 2.985, 2.146, 1.769, 1.520, 1.275, 1, .854, .689, .636],
     finalDrive: 3.15,
     // Estimated running mass (including driver), geometry and dry-road tuning.
-    mass: 1785, yawInertia: 2950, frontFraction: .54, cgHeight: .54,
+    reverseRatio: 4.8, mass: 1785, yawInertia: 2950, frontFraction: .54, cgHeight: .54,
     frontRollFraction: .57, radius: .335, wheelInertia: 1.9,
     friction: 1.12, longitudinalStiffness: 13, frontCornering: 8, rearCornering: 10,
     dragArea: .78, rollingCoefficient: .013, efficiency: .91,

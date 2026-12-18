@@ -1,0 +1,16 @@
+:root{font:14px/1.45 system-ui,sans-serif;color:#f5f3e9;background:#28343a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0}canvas{display:block;width:100vw;height:100dvh}
+header,footer{position:fixed;left:0;right:0;display:flex;justify-content:space-between;padding:22px clamp(16px,3vw,50px);pointer-events:none}
+header{top:0;background:linear-gradient(#172329b8,transparent);align-items:flex-start}
+header strong{letter-spacing:.19em;font-style:italic;font-size:13px}header strong span{font-weight:400}
+h1{font-size:clamp(22px,3vw,40px);margin:0;letter-spacing:-.045em}h2,small,.rpm,.digits>span{font:600 11px/1.5 system-ui;letter-spacing:.14em;text-transform:uppercase}
+button,summary{cursor:pointer;pointer-events:auto}button{background:#17252cee;color:#fff;border:1px solid #849092;border-radius:4px;padding:8px 12px;font:inherit}
+button[aria-pressed=true]{color:#b9f5d2;border-color:#8abb9b;background:#183728eb}
+.actions,.switches{display:flex;gap:6px}aside,.cluster,.guide{background:#172329ee;border-radius:5px;padding:14px 18px}
+aside{position:fixed;left:clamp(16px,3vw,50px);top:114px}h2{margin:0 0 6px;color:#c5d2ce}
+details{margin-top:10px}pre{font:12px/1.55 monospace;max-height:28dvh;overflow:auto}
+footer{bottom:0;align-items:flex-end;gap:10px}.guide p{margin:0;font-size:12px}.cluster{width:210px}.rpm{color:#c4cecc}.meter{height:5px;background:#43504f;margin:6px 0}.meter i{display:block;height:100%;background:#ff8158;transform-origin:left}
+.digits{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}#speed{font-size:48px;line-height:1}.gear{margin-left:auto;border-left:1px solid #60706e;padding-left:14px}.gear>*{display:block}.gear b{font-size:22px;line-height:1}
+#status:not(:empty){position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);background:#172329;padding:14px}
+@media(max-height:560px){aside{top:68px}header,footer{padding-block:10px}h1{font-size:20px}}
+@media(max-width:550px){header,footer{padding:12px}.guide{max-width:48%;padding:10px}.cluster{width:150px}.actions button{padding:6px}.digits{gap:3px}#speed{font-size:36px}aside{left:12px;top:85px}}

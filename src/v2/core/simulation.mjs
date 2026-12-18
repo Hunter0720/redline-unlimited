@@ -17,6 +17,8 @@ export function createSimulation({ vehicle = mustangGT(), surface = dryAsphalt, 
     gear:1,engineSpeed:750*rpmToRad,engineTorque:0,shiftCooldown:0,wheels,tick:0 };
   let phase = 0, steering = 0;
   function step(input = {}) {
+    if (Math.hypot(s.u,s.v) < .5 && input.direction === -1) s.gear = -1;
+    if (Math.hypot(s.u,s.v) < .5 && input.direction === 1 && s.gear < 0) s.gear = 1;
     const command = controls(input,s.u,steering,1/HZ,vehicle);
     steering = command.applied;
     for (let i=0; i<4; i++) chassisStep(s,vehicle,command,enabled,surface,1/(4*HZ));
