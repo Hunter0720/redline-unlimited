@@ -24,6 +24,14 @@ const assert = require('node:assert/strict');
  await page.locator('#menu').waitFor({state:'visible'});
  await page.reload({waitUntil:'networkidle'});await page.getByRole('tab',{name:'Garage'}).click();await page.locator('#wallet').waitFor();
  assert.match(await page.locator('#wallet').innerText(),/500 CR/);
+ await page.getByRole('tab',{name:'Race'}).click();
+ await page.getByRole('button',{name:'AI TEST DRIVER — START'}).click();
+ await page.waitForFunction(()=>Number(document.getElementById('speed').textContent)>3,{},{timeout:30000});
+ await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:'Stop automated test'}).click();
+ const samples=await page.evaluate(()=>JSON.parse(localStorage.getItem('redline.testReport')||'[]'));
+ assert.ok(samples.length>0,'AI produces telemetry');
+ assert.ok(samples.every(s=>Number.isFinite(s.speed)&&Number.isFinite(s.trackError)),'finite telemetry');
  assert.deepEqual(errors,[]);
  console.log('PASS: startup, roster, tracks, purchase, acceleration, camera, pause, persistence');
  }finally{await browser.close()}
