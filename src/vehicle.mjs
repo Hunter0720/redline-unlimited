@@ -64,3 +64,6 @@ export function axleForces(loads,limit,longitudinal,lateral,awd=false,hand=false
 
 // First-order yaw inertia and bounded stability correction; not a full tire solver.
 export function yawResponse(current,target,speed,slip,dt,stability){const correction=stability?clamp(slip*2.2,-.35,.35):0;const desired=target+correction;const tau=.075+Math.min(.09,Math.abs(speed)*.0015);return {rate:current+(desired-current)*(1-Math.exp(-dt/tau)),correction};}
+
+// Bicycle-model slip estimates, in radians, using body-frame velocity and yaw.
+export function axleSlip(forward,lateral,yaw,steer){if(forward<2)return {frontSlip:0,rearSlip:0,valid:false};return {frontSlip:steer-Math.atan2(lateral+1.25*yaw,forward),rearSlip:-Math.atan2(lateral-1.47*yaw,forward),valid:true};}
