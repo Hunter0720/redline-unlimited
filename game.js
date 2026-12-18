@@ -1,5 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import {readReport,saveReport,exportReport} from './src/telemetry.mjs';
+import {createPathSampler} from './src/ai.mjs';
 import {tracks} from './src/tracks.mjs';
 import {clamp,steering,cornering,pilotCommand} from './src/vehicle.mjs';
 const $=id=>document.getElementById(id);
@@ -95,7 +96,7 @@ for(let i=0;i<4;i++){const model=car.clone(true);model.traverse(o=>{if(o.isMesh&
 const raceInfo=document.createElement('p');$('lap').after(raceInfo);
 const difficulty=document.createElement('select');difficulty.innerHTML='<option value=".85">Beginner</option><option value="1" selected>Sport</option><option value="1.12">Expert</option>';panel.append(' AI difficulty ',difficulty);
 function resetOpponents(){for(let i=0;i<rivals.length;i++){const r=rivals[i];r.p=-(i+1)*8;r.speed=0;r.lane=i%2?2:-2;const u=((r.p%length)+length)%length/length,q=curve.getPointAt(u),d=curve.getTangentAt(u);r.model.position.set(q.x-d.z*r.lane,0,q.z+d.x*r.lane);r.model.rotation.y=Math.atan2(d.x,d.z);r.model.visible=!free&&raceMode==='circuit'}}
-let aiPathStamp=null,aiTangents=[];function aiSample(u){if(aiPathStamp!==pts){aiTangents=pts.slice(0,N).map((p,i)=>pts[(i+1)%N].clone().sub(pts[(i+N-1)%N]).normalize());aiPathStamp=pts}const n=((u%1)+1)%1*N,i=Math.floor(n),j=(i+1)%N,a=n-i;return {q:pts[i].clone().lerp(pts[j],a),d:aiTangents[i].clone().lerp(aiTangents[j],a).normalize()}}
+const samplePath=createPathSampler();function aiSample(u){return samplePath(pts,N,u)}
 function updateOpponents(dt){let ahead=0;for(const r of rivals){r.model.visible=!free&&raceMode==='circuit';if(free||raceMode!=='circuit')continue;const u=((r.p%length)+length)%length/length,look=(u+Math.max(12,r.speed*.8)/length)%1;const t=aiSample(u).d,future=aiSample(look).d;const angle=Math.acos(clamp(t.dot(future),-1,1));let target=Math.min(67,Math.sqrt(9.81*(1-wet*.28)*Math.max(12,r.speed*.8)/Math.max(.025,angle)))*r.skill*Number(difficulty.value);for(const other of rivals){if(other===r)continue;const gap=other.p-r.p;if(gap>0&&gap<12&&Math.abs(other.lane-r.lane)<2){r.lane+=(r.lane>0?-1:1)*dt*2;target=Math.min(target,other.speed+3)}}r.lane=clamp(r.lane,-3.8,3.8);r.speed=Math.max(0,r.speed+clamp((target-r.speed)*1.5,-8,4)*dt);r.p+=r.speed*dt;const {q,d}=aiSample(r.p/length);r.model.position.set(q.x-d.z*r.lane,0,q.z+d.x*r.lane);r.model.rotation.y=Math.atan2(d.x,d.z);const dx=x-r.model.position.x,dz=z-r.model.position.z,dist=Math.hypot(dx,dz);if(dist<2.2&&dist>.01){impact(dx/dist,dz/dist,2.2-dist,d.x*r.speed,d.z*r.speed);r.speed*=.96}if(r.p>((lap-1)*N+progress)/N*length)ahead++}raceInfo.textContent=free?'FREE DRIVE':raceMode==='drift'?'DRIFT '+Math.floor(driftScore):raceMode==='sprint'?'SPRINT '+Math.floor(dragDistance)+' / 402 m':'POSITION '+(ahead+1)+' / 5'}
 
 const wing=new T.Group();car.add(wing);for(const a of [-.55,.55])mesh(new T.BoxGeometry(.09,.34,.12),chrome,a,1.02,-1.8,wing);mesh(new T.BoxGeometry(1.8,.09,.35),paint,0,1.23,-1.8,wing);wing.visible=false;
