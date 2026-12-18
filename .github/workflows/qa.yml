@@ -12,6 +12,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --input-type=module --check < game.js
+      - run: node tests/vehicle.mjs
       - run: npm install --no-save playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: |
