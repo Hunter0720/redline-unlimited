@@ -67,3 +67,6 @@ export function yawResponse(current,target,speed,slip,dt,stability){const correc
 
 // Bicycle-model slip estimates, in radians, using body-frame velocity and yaw.
 export function axleSlip(forward,lateral,yaw,steer){if(forward<2)return {frontSlip:0,rearSlip:0,valid:false};return {frontSlip:steer-Math.atan2(lateral+1.25*yaw,forward),rearSlip:-Math.atan2(lateral-1.47*yaw,forward),valid:true};}
+
+// Bound the world-space velocity change, including heading rotation and slip correction.
+export function limitVelocity(vx,vz,targetX,targetZ,limit,dt){const dx=targetX-vx,dz=targetZ-vz;const g=combinedGrip(dx/dt,dz/dt,limit);return {vx:vx+g.longitudinal*dt,vz:vz+g.lateral*dt,ax:g.longitudinal,az:g.lateral,requestedG:Math.hypot(dx,dz)/dt/9.81};}
