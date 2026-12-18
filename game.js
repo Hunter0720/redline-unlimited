@@ -144,6 +144,33 @@ const gantry=new T.Group();scene.add(gantry);for(const side of [-1,1])mesh(new T
 const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=128;const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#151b25';signCtx.fillRect(0,0,1024,128);signCtx.fillStyle='#f5f5f5';signCtx.font='italic bold 72px system-ui';signCtx.textAlign='center';signCtx.fillText('REDLINE UNLIMITED',512,89);signCtx.fillStyle='#e63c30';signCtx.fillRect(0,112,1024,16);const signTex=new T.CanvasTexture(signCanvas);signTex.colorSpace=T.SRGBColorSpace;mesh(new T.PlaneGeometry(10,1.25),new T.MeshBasicMaterial({map:signTex,side:T.DoubleSide}),0,5.1,-.34,gantry);
 const startLamps=[];for(let i=0;i<3;i++){const m=new T.MeshBasicMaterial({color:0x241819});startLamps.push(m);mesh(new T.SphereGeometry(.16,12,8),m,(i-1)*.55,4.55,-.34,gantry)}
 let lastTrack=null;const polishRender=renderer.render.bind(renderer);renderer.render=(sc,cam)=>{if(lastTrack!==pts){gantry.position.copy(start);gantry.rotation.y=heading;lastTrack=pts;skidIndex=0;skids.count=0}const braking=keys.has('KeyS')||keys.has('ArrowDown')||touch.brake>0||(navigator.getGamepads?.()[0]?.buttons[6]?.value||0)>.15;for(const o of brakeBars)o.visible=braking||$('day').value==='Night';brakeGlow.opacity=braking?1:.4;for(let i=0;i<3;i++)startLamps[i].color.setHex(countdown>0?(i<Math.ceil(countdown)?0xff3020:0x241819):0x32db78);map.style.top='18px';map.style.right='18px';map.style.border='1px solid #ffffff33';polishRender(sc,cam)};
+
+ // Organize existing controls without replacing their event handlers or save state.
+const uiStyle=document.createElement('style');uiStyle.textContent=`
+#menu{justify-content:center;align-items:flex-start;gap:10px;padding:clamp(16px,4vw,64px)}
+#menu h1{font-size:clamp(42px,7vw,84px)}#menu>p{max-width:480px}
+#menu .clean-panel{width:min(510px,100%);padding:16px!important;border-radius:16px;background:#101722e8!important;box-shadow:0 16px 48px #0004}
+.clean-tabs{display:flex;gap:4px;border-bottom:1px solid #ffffff20;padding-bottom:10px;margin-bottom:12px}
+.clean-tabs button{flex:1;background:transparent;color:#aebac9;margin:0;padding:10px 4px;font-size:12px;letter-spacing:.04em}
+.clean-tabs button[aria-selected=true]{background:#303b4a;color:white}
+.clean-section{display:grid;gap:9px}.clean-section[hidden]{display:none}
+.clean-field{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px;color:#c8d2df;font-size:13px}
+.clean-field select{max-width:65%;margin:0;min-width:120px}.clean-field input[type=range]{max-width:55%;accent-color:#ef4940}
+.clean-section button{margin:0}.clean-section p{margin:0!important;font-size:13px}.clean-section #wallet{color:#f0c779}
+#menu>label{display:none}#start{width:min(510px,100%);margin:0}
+#hud>div:first-child{background:transparent;border:0;padding:0}#hud>div:first-child p{margin:5px 0}#hud>div:first-child b{font-size:12px;letter-spacing:.12em}
+#hud>div:last-child{background:#101722a8;border:0;box-shadow:none}
+@media(max-height:760px){#menu{justify-content:flex-start}#menu h1{font-size:clamp(36px,6vw,60px)}}
+`;document.head.append(uiStyle);
+const cleanTabs=document.createElement('div');cleanTabs.className='clean-tabs';cleanTabs.setAttribute('role','tablist');
+const sections={};for(const name of ['Race','Garage','Tuning','Settings']){const b=document.createElement('button');b.textContent=name;b.type='button';b.setAttribute('role','tab');const sec=document.createElement('div');sec.className='clean-section';sec.setAttribute('role','tabpanel');sections[name]=sec;cleanTabs.append(b);b.onclick=()=>{for(const [n,p] of Object.entries(sections))p.hidden=n!==name;for(const tab of cleanTabs.children)tab.setAttribute('aria-selected',String(tab===b))}}
+function field(sec,label,control){const row=document.createElement('label');row.className='clean-field';const title=document.createElement('span');title.textContent=label;row.append(title,control);sec.append(row)}
+const race=sections.Race,garage=sections.Garage,tuning=sections.Tuning,settings=sections.Settings;
+field(race,'Event',modeSelect);field(race,'Circuit',trackSelect);field(race,'Opponent difficulty',difficulty);field(race,'Free driving',$('free'));
+garage.append($('wallet'));field(garage,'Vehicle',$('vehicle'));garage.append($('buy'));field(garage,'Body paint',$('paint'));garage.append($('upgrade'),$('garageMsg'));
+field(tuning,'Final drive',$('driveTune'));field(tuning,'Tires',tireSelect);field(tuning,'Manual transmission',$('manual'));field(tuning,'Traction assist',assist);
+field(settings,'Graphics quality',$('quality'));field(settings,'Weather',$('weather'));field(settings,'Time of day',$('day'));field(settings,'Dynamic rain',dynamicWeather);settings.append(photo,$('exportSave'));
+panel.replaceChildren(cleanTabs,...Object.values(sections));panel.className='clean-panel';cleanTabs.firstElementChild.click();
 applyCar();refreshGarage();reset();requestAnimationFrame(frame);
 
 
