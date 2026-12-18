@@ -32,3 +32,19 @@ export function predictiveSpeed(sample,u,length,grip){
   }
   return target;
 }
+
+ // Quasi-static load transfer. Values are fractions of total vehicle weight.
+export function tireLoads(longG,latG,front=.54,cg=.55,wheelbase=2.72,track=1.62){
+ const f=clamp(front-longG*cg/wheelbase,.08,.92),r=1-f;
+ const shift=latG*cg/track;
+ const fs=clamp(shift*f,-f/2,f/2),rs=clamp(shift*r,-r/2,r/2);
+ return {fl:f/2+fs,fr:f/2-fs,rl:r/2+rs,rr:r/2-rs};
+}
+export function loadGrip(loads){
+ return Object.values(loads).reduce((sum,n)=>sum+.25*Math.pow(Math.max(0,n)*4,.9),0);
+}
+export function suspensionAxis(position,velocity,target,dt){
+ const omega=12,damping=.82;
+ velocity+=(omega*omega*(target-position)-2*damping*omega*velocity)*dt;
+ return {position:position+velocity*dt,velocity};
+}
