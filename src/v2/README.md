@@ -48,7 +48,7 @@ Estimated parameters include 1,785 kg running mass with driver, yaw inertia, cen
 
 ## Force model and telemetry
 
-Four equal contact substeps within each tick integrate wheel torque and planar rigid-body momentum. Acceleration transfers normal load fore/aft and across each axle. Longitudinal slip and slip angle share a load-sensitive friction circle with progressive saturation and a sliding-grip falloff. A finite low-speed slip denominator and brake torque bounded by wheel angular momentum allow a smooth stop. Steering angle and slew are bounded. Speed changes through forces on the chassis.
+Four equal contact substeps within each tick integrate wheel torque and planar rigid-body momentum. Acceleration transfers normal load fore/aft and across each axle. Longitudinal slip and slip angle share a load-sensitive friction ellipse. Contact stress builds over a finite travel distance, with progressive saturation and a smooth sliding-grip falloff. A finite low-speed slip denominator and brake torque bounded by wheel angular momentum allow a smooth stop. Steering angle and slew are bounded. Speed changes through forces on the chassis. See the [unassisted oversteer tests and measurements](engineering/oversteer.md).
 
 Automatic shifts use road speed and pedal position with hysteresis and a torque interruption. Drive torque splits equally across the rear wheels. ABS modulates individual brake pressures, TC reduces delivered throttle on driven-wheel slip, and stability control brakes one wheel in response to yaw error. Change `sim.assists.abs`, `.tc` or `.esc` between ticks to switch each independently.
 

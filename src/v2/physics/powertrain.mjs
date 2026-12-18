@@ -12,7 +12,7 @@ function torqueAt(curve, speed) {
   return curve.at(-1)[1];
 }
 
-export function drive(s, car, throttle, dt) {
+export function drive(s, car, throttle, dt, pedal) {
   const ratio = () => s.gear < 0 ? -car.reverseRatio : car.ratios[s.gear-1];
   const axle = (s.wheels[2].omega + s.wheels[3].omega) / 2;
   const coupled = Math.max(0, axle * car.finalDrive * ratio());
@@ -21,8 +21,9 @@ export function drive(s, car, throttle, dt) {
   s.shiftCooldown = Math.max(0, s.shiftCooldown-dt);
   if (s.gear > 0 && s.shiftCooldown === 0) {
     const roadSpeed = Math.abs(s.u) / car.radius * car.finalDrive;
-    const up = (3400+3650*throttle)*rpmToRad;
-    if (s.gear < car.ratios.length && roadSpeed*car.ratios[s.gear-1] > up) s.gear++;
+    const up = (3400+(car.fullThrottleShiftRpm-3400)*pedal)*rpmToRad;
+    const shiftSpeed = Math.min(coupled,roadSpeed*car.ratios[s.gear-1]*(1+car.shiftSlipAllowance));
+    if (s.gear < car.ratios.length && shiftSpeed > up) s.gear++;
     else if (s.gear > 1 && roadSpeed*car.ratios[s.gear-1] < (1450+1600*throttle)*rpmToRad
              && roadSpeed*car.ratios[s.gear-2] < up*.94) s.gear--;
     else return output();

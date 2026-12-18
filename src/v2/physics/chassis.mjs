@@ -18,7 +18,7 @@ export function chassisStep(s, car, command, assists, road, dt) {
   const slipTarget = car.tcLaunchSlip + rolling*(car.tcRollingSlip-car.tcLaunchSlip);
   const cut = assists.tc ? clamp((spin-slipTarget)*car.tcGain,0,.96) : 0;
   s.throttleApplied = command.throttle*(1-cut);
-  const torque = drive(s,car,s.throttleApplied,dt);
+  const torque = drive(s,car,s.throttleApplied,dt,command.throttle);
   const speed = Math.hypot(s.u,s.v);
   const resistance = .5*road.airDensity*car.dragArea*speed +
     car.rollingCoefficient*weight/Math.max(speed,.25);
@@ -29,7 +29,7 @@ export function chassisStep(s, car, command, assists, road, dt) {
     const vx = s.u-s.yawRate*w.y, vy = s.v+s.yawRate*w.x;
     const u = c*vx+sn*vy, v = -sn*vx+c*vy;
     const normal = (w.front ? front : rear)/2 - Math.sign(w.y)*(w.front ? frontSide : rearSide);
-    Object.assign(w,contact(car,w,u,v,normal,road.grip));
+    Object.assign(w,contact(car,w,u,v,normal,road.grip,dt));
     const bodyX = c*w.longitudinalForce-sn*w.lateralForce;
     const bodyY = sn*w.longitudinalForce+c*w.lateralForce;
     fx += bodyX;
