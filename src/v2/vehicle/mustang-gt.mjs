@@ -1,0 +1,20 @@
+export const rpmToRad = Math.PI / 30;
+
+// SI throughout. Ford's published dimensions and ratios are grouped here.
+export function mustangGT() {
+  return {
+    wheelbase: 2.7178, frontTrack: 1.5748, rearTrack: 1.64338,
+    ratios: [4.696, 2.985, 2.146, 1.769, 1.520, 1.275, 1, .854, .689, .636],
+    finalDrive: 3.15,
+    // Estimated running mass (including driver), geometry and dry-road tuning.
+    mass: 1785, yawInertia: 2950, frontFraction: .54, cgHeight: .54,
+    frontRollFraction: .57, radius: .335, wheelInertia: 1.9,
+    friction: 1.12, longitudinalStiffness: 13, frontCornering: 8, rearCornering: 10,
+    dragArea: .78, rollingCoefficient: .013, efficiency: .91,
+    brakeTorque: 9800, frontBrakeFraction: .66, maxBrakePressure: 10e6,
+    steeringLock: .57, shiftTime: .19,
+    // Peak anchor 415 lb-ft at 4900 rpm. Other samples are estimates.
+    torqueCurve: [[750,220],[1800,380],[3200,490],[4900,562.67],[6200,527],[7150,478],[7500,425]]
+      .map(([rpm, torque]) => [rpm * rpmToRad, torque]),
+  };
+}
