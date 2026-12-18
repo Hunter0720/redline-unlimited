@@ -29,10 +29,10 @@ const assert = require('node:assert/strict');
  await page.waitForFunction(()=>Number(document.getElementById('speed').textContent)>3,{},{timeout:30000});
  await page.keyboard.press('Escape');
  await page.getByRole('button',{name:'Stop automated test'}).click();
- const samples=await page.evaluate(()=>JSON.parse(localStorage.getItem('redline.testReport')||'[]'));
+ const samples=await page.evaluate(()=>Array.from({length:Number(localStorage.getItem('redline.reportChunks')||0)},(_,i)=>JSON.parse(localStorage.getItem('redline.report.'+i)||'[]')).flat());
  assert.ok(samples.length>0,'AI produces telemetry');
  assert.ok(samples.every(s=>Number.isFinite(s.speed)&&Number.isFinite(s.trackError)),'finite telemetry');
- assert.deepEqual(errors,[]);
+ const download=page.waitForEvent('download');await page.getByRole('button',{name:'EXPORT ALL TEST DATA',exact:true}).click();const file=await download;const report=JSON.parse(require('node:fs').readFileSync(await file.path(),'utf8'));assert.equal(report.sampleCount,samples.length);assert.ok(Array.isArray(report.steeringDiagnostics)&&Array.isArray(report.engineering)&&Array.isArray(report.history));assert.deepEqual(errors,[]);
  console.log('PASS: startup, roster, tracks, purchase, acceleration, camera, pause, persistence');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
