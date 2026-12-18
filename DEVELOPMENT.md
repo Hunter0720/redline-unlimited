@@ -1,0 +1,4 @@
+# REDLINE UNLIMITED
+Single static browser racing game. Three.js, fixed-step vehicle physics, Web Audio, local saves. Native ES modules initially to reduce build overhead; TypeScript/Vite later if warranted. No privileged gameplay panels or paid services.
+
+Roadmap: core driving/circuit/cameras/HUD/audio; AI and validated races; garage and tuning; weather and visual/audio polish; career, free roam, drag/drift, replay/photo; QA and optimization. Use original fictional vehicles and record licenses for external assets. Target 60 FPS, not yet measured. Keep all changes in this repository. No gameplay tests or deployment verified yet.
