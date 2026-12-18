@@ -56,5 +56,8 @@ export function axleBalance(loads,limit,longitudinal,lateral,awd=false,hand=fals
  const rearLong=longitudinal-frontLong;
  const frontUse=Math.hypot(frontLong,lateral*.54)/Math.max(.01,capacity(loads.fl,loads.fr));
  const rearUse=Math.hypot(rearLong,lateral*.46)/Math.max(.01,capacity(loads.rl,loads.rr)*(hand?.55:1));
- return {frontUse,rearUse,understeer:clamp((frontUse-.85)*.7,0,.45),oversteer:clamp((rearUse-.85)*.65,0,.5)};
+ const turning=clamp(Math.abs(lateral)/2,0,1);
+ return {frontUse,rearUse,understeer:turning*clamp((frontUse-.85)*.7,0,.45),oversteer:turning*clamp((rearUse-.85)*.65,0,.5)};
 }
+
+export function axleForces(loads,limit,longitudinal,lateral,awd=false,hand=false){const cap=(a,b)=>limit*.25*(Math.pow(4*a,.9)+Math.pow(4*b,.9));const fl=longitudinal*(longitudinal<0?.68:awd?.45:0);const front=combinedGrip(fl,lateral*.54,cap(loads.fl,loads.fr));const rear=combinedGrip(longitudinal-fl,lateral*.46,cap(loads.rl,loads.rr)*(hand?.55:1));return {longitudinal:front.longitudinal+rear.longitudinal,lateral:front.lateral+rear.lateral};}
