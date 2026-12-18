@@ -9,6 +9,8 @@ export const testPlan=[
  {name:'Dry skidpad 35 mph',kind:'skidpad',mph:35,duration:20},
  {name:'Unassisted combined braking and turning',kind:'combined',mph:80,duration:8,unassisted:true},
  {name:'Unassisted steering 80 mph',kind:'steer',mph:80,side:1,duration:3,unassisted:true},
+ {name:'Assisted slide recovery',kind:'recovery',mph:50,duration:8},
+ {name:'Unassisted slide recovery',kind:'recovery',mph:50,duration:8,unassisted:true},
  {name:'Dry circuit',kind:'circuit',mph:0,duration:180},
  {name:'Wet circuit',kind:'circuit',mph:0,wet:1,duration:180}
 ];
@@ -21,6 +23,7 @@ export function testCommand(test,t,speed){
  case 'steer':return {...hold,steer:t<.65?test.side*.35:0};
  case 'slalom':case 'lane':case 'skidpad':return {...hold,steer:0};
  
+ case 'recovery':return {...hold,throttle:t<1?.35:0,brake:0,steer:t<1?.65:0,hand:t>.25&&t<1};
  case 'combined':return {throttle:0,brake:.85,steer:t<1?.3:0,target:0};
  default:return null;
  }
