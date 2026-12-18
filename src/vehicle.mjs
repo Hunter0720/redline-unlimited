@@ -15,3 +15,20 @@ export function pilotCommand({x,z,h,speed,point,direction,future,look}){
   const target=Math.min(65,Math.sqrt(9.81*look/Math.max(.035,bend)));
   return {steer:clamp(-err*2.5,-1,1),throttle:clamp((target-speed)/8,0,1),brake:clamp((speed-target)/6,0,1),target};
 }
+
+export function combinedGrip(longitudinal,lateral,limit){
+  const magnitude=Math.hypot(longitudinal,lateral);
+  const scale=magnitude>limit?limit/magnitude:1;
+  return {longitudinal:longitudinal*scale,lateral:lateral*scale};
+}
+export function predictiveSpeed(sample,u,length,grip){
+  const spacing=5, braking=Math.max(2,grip*.65), lateral=Math.max(2,grip*.8);
+  let target=65;
+  for(let distance=0;distance<=180;distance+=spacing){
+    const a=sample(u+distance/length).d,b=sample(u+(distance+spacing)/length).d;
+    const curvature=Math.acos(clamp(a.dot(b),-1,1))/spacing;
+    const corner=Math.min(65,Math.sqrt(lateral/Math.max(.0001,curvature)));
+    target=Math.min(target,Math.sqrt(corner*corner+2*braking*distance));
+  }
+  return target;
+}
