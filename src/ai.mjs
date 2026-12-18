@@ -1,0 +1,1 @@
+export function createPathSampler(){let stamp=null,tangents=[];return function sample(pts,N,u){if(stamp!==pts){tangents=pts.slice(0,N).map((p,i)=>pts[(i+1)%N].clone().sub(pts[(i+N-1)%N]).normalize());stamp=pts}const n=((u%1)+1)%1*N,i=Math.floor(n),j=(i+1)%N,a=n-i;return {q:pts[i].clone().lerp(pts[j],a),d:tangents[i].clone().lerp(tangents[j],a).normalize()}}}
