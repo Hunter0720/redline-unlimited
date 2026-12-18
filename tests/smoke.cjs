@@ -12,8 +12,8 @@ const assert = require('node:assert/strict');
  assert.equal(await page.locator('#vehicle option').count(),5);
  const track=page.locator('select').filter({has:page.locator('option',{hasText:'Summit Technical'})});
  await page.getByRole('tab',{name:'Race'}).click();
- assert.equal(await track.locator('option').count(),6);
- for(const i of ['1','2','3','4','5','0']){await track.selectOption(i);await page.waitForTimeout(300);}
+ assert.equal(await track.locator('option').count(),7);
+ for(const i of ['1','2','3','4','5','6','0']){await track.selectOption(i);await page.waitForTimeout(300);}
  await page.getByRole('tab',{name:'Garage'}).click();
  await page.locator('#upgrade').click();
  assert.match(await page.locator('#wallet').innerText(),/500 CR/);
