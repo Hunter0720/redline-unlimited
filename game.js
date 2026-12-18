@@ -220,7 +220,7 @@ const showroomRender=renderer.render.bind(renderer);renderer.render=(sc,cam)=>{i
 for(const rail of rails){obstacles.push({x:rail.position.x,z:rail.position.z,w:.125,d:rail.geometry.parameters.depth/2,angle:rail.rotation.y,rail})}
 for(let i=0;i<5;i++)for(let j=0;j<5;j++){if(i===2&&j===2)continue;obstacles.push({x:(i-2)*57,z:(j-2)*57,w:12,d:12.5,city:true})}
 const damageHUD=document.createElement('div');damageHUD.style.cssText='position:fixed;bottom:18px;left:18px;color:#ffb8a7;font:600 12px system-ui;z-index:6;pointer-events:none';document.body.append(damageHUD);const crashRender=renderer.render.bind(renderer);renderer.render=(sc,cam)=>{damageHUD.textContent=running&&damage>0?'DAMAGE '+Math.round(damage)+'%':'';impactFlash*=.90;if(impactFlash>.02&&running){cam.position.x+=(Math.random()-.5)*impactFlash*.25;cam.position.y+=(Math.random()-.5)*impactFlash*.15}crashRender(sc,cam)};
-applyCar();refreshGarage();updateSpecs();reset();requestAnimationFrame(frame);
+applyCar();refreshGarage();updateSpecs();reset();requestAnimationFrame(frame);window.dispatchEvent(new Event('redline-ready'));
 
 
 
