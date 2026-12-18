@@ -8,3 +8,6 @@ const c=pilotCommand({x:0,z:0,h:0,speed:0,point:{x:0,z:10},direction:{dot:()=>1}
 
 import {combinedGrip,predictiveSpeed} from '../src/vehicle.mjs';
 const g=combinedGrip(10,14,10);assert(Math.hypot(g.longitudinal,g.lateral)<=10+1e-9);assert.deepEqual(combinedGrip(3,4,10),{longitudinal:3,lateral:4});assert.equal(predictiveSpeed(()=>({d:{dot:()=>1}}),0,1000,9.81),65);
+
+import {steeringSuite} from '../src/diagnostics.mjs';
+for(const result of steeringSuite()){assert(result.response90Seconds<.15);assert(result.peakG<=1+1e-9);assert(Math.sign(result.actualAngle)===-Math.sign(result.input));}
