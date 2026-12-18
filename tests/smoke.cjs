@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
  const browser=await chromium.launch({args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
  const page=await browser.newPage({viewport:{width:1280,height:800}});
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('GAME ERROR:',e.stack||e.message)});
  await page.goto('http://127.0.0.1:8000/',{waitUntil:'networkidle'});
  await page.getByRole('tab',{name:'Race'}).waitFor();
  await page.getByRole('tab',{name:'Garage'}).click();
