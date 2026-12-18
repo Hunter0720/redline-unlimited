@@ -13,7 +13,7 @@ const assert = require('node:assert/strict');
  await page.locator('#upgrade').click();
  assert.match(await page.locator('#wallet').innerText(),/500 CR/);
  await page.locator('#start').click();
- await page.keyboard.down('w');await page.waitForTimeout(2500);await page.keyboard.up('w');
+ await page.keyboard.down('w');await page.waitForFunction(()=>Number(document.getElementById('speed').textContent)>3,{},{timeout:30000});await page.keyboard.up('w');
  assert.ok(Number(await page.locator('#speed').innerText())>0,'car accelerates');
  await page.keyboard.press('c');await page.keyboard.press('Escape');
  await page.locator('#menu').waitFor({state:'visible'});
