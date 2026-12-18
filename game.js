@@ -8,9 +8,9 @@ const mat=(color,metalness=0,roughness=.8)=>new T.MeshStandardMaterial({color,me
 function mesh(g,m,x,y,z,parent=scene){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const grass=mat(0x536c39), asphalt=mat(0x34383c), white=mat(0xecece2), red=mat(0xc33127), bark=mat(0x594735), leaves=mat(0x304d29);
 mesh(new T.PlaneGeometry(2000,2000),grass,0,-.12,0).rotation.x=-Math.PI/2;
-const curve=new T.CatmullRomCurve3([[-110,0,-80],[0,0,-115],[130,0,-65],[145,0,40],[65,0,105],[-20,0,65],[-105,0,115],[-155,0,20]].map(p=>new T.Vector3(...p)),true,'centripetal');
-const N=600, pts=curve.getSpacedPoints(N), length=curve.getLength(), width=13; const checkpoints=new Set();
-function strip(offset,w,material,y){const v=[],idx=[];for(let i=0;i<=N;i++){const p=pts[i],a=pts[(i+1)%N],b=pts[(i+N-1)%N],d=a.clone().sub(b).normalize(),n=new T.Vector3(-d.z,0,d.x);for(const s of [-1,1]){const q=p.clone().addScaledVector(n,offset+s*w/2);v.push(q.x,y,q.z)}if(i<N){const j=i*2;idx.push(j,j+2,j+1,j+1,j+2,j+3)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();material.side=T.DoubleSide;mesh(g,material,0,0,0)}
+let curve=new T.CatmullRomCurve3([[-110,0,-80],[0,0,-115],[130,0,-65],[145,0,40],[65,0,105],[-20,0,65],[-105,0,115],[-155,0,20]].map(p=>new T.Vector3(...p)),true,'centripetal');
+const N=600, width=13;let pts=curve.getSpacedPoints(N), length=curve.getLength(); const checkpoints=new Set();
+const trackMeshes=[];function strip(offset,w,material,y){const v=[],idx=[];for(let i=0;i<=N;i++){const p=pts[i],a=pts[(i+1)%N],b=pts[(i+N-1)%N],d=a.clone().sub(b).normalize(),n=new T.Vector3(-d.z,0,d.x);for(const s of [-1,1]){const q=p.clone().addScaledVector(n,offset+s*w/2);v.push(q.x,y,q.z)}if(i<N){const j=i*2;idx.push(j,j+2,j+1,j+1,j+2,j+3)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();material.side=T.DoubleSide;trackMeshes.push(mesh(g,material,0,0,0))}
 strip(0,width,asphalt,.015);strip(-6.1,.16,white,.025);strip(6.1,.16,white,.025);strip(-6.8,1,red,.02);strip(6.8,1,red,.02);
 function nearest(x,z){let best=Infinity,k=0;for(let i=0;i<N;i++){const p=pts[i],d=(x-p.x)**2+(z-p.z)**2;if(d<best){best=d;k=i}}return {k,d:Math.sqrt(best)}}
 let seed=31;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
@@ -18,11 +18,11 @@ const treeGeo=new T.ConeGeometry(2.6,7,8),trunkGeo=new T.CylinderGeometry(.25,.4
 for(let i=0;i<20;i++){const a=i/20*Math.PI*2;mesh(new T.ConeGeometry(70+rand()*60,70+rand()*100,6),mat(0x6d8270),Math.cos(a)*420,20,Math.sin(a)*420)}
 // Trackside grandstand and safety barriers, procedural original geometry.
 const concrete=mat(0x777c80),seat=mat(0x263b58),steel=mat(0x9a9fa5,.5);
-const stand=new T.Group();scene.add(stand);stand.position.set(0,0,-137);
+const rails=[];const stand=new T.Group();scene.add(stand);stand.position.set(0,0,-137);
 for(let i=0;i<6;i++){mesh(new T.BoxGeometry(46,.65,2.2),concrete,0,.35+i*.65,-i*2,stand);mesh(new T.BoxGeometry(46,.3,.6),seat,0,.85+i*.65,-i*2-.6,stand)}
 const crowdGeo=new T.CapsuleGeometry(.22,.48,2,5),crowdMat=mat(0xffffff);const crowd=new T.InstancedMesh(crowdGeo,crowdMat,180),dummy=new T.Object3D();for(let i=0;i<180;i++){const row=Math.floor(i/30);dummy.position.set((i%30-14.5)*1.45,1.35+row*.65,-row*2-.6);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);crowd.setColorAt(i,new T.Color().setHSL(rand(),.5,.4+rand()*.3))}stand.add(crowd);
-for(let i=0;i<N;i+=5){const p=pts[i],d=curve.getTangentAt(i/N),q=p.clone().add(new T.Vector3(-d.z,0,d.x).multiplyScalar(10));const rail=mesh(new T.BoxGeometry(.25,.65,length/N*5.1),steel,q.x,.55,q.z);rail.rotation.y=Math.atan2(d.x,d.z)}
-const start=pts[0], tangent=curve.getTangentAt(0);const heading=Math.atan2(tangent.x,tangent.z);
+for(let i=0;i<N;i+=5){const p=pts[i],d=curve.getTangentAt(i/N),q=p.clone().add(new T.Vector3(-d.z,0,d.x).multiplyScalar(10));const rail=mesh(new T.BoxGeometry(.25,.65,length/N*5.1),steel,q.x,.55,q.z);rail.rotation.y=Math.atan2(d.x,d.z);rails.push(rail)}
+let start=pts[0], tangent=curve.getTangentAt(0);let heading=Math.atan2(tangent.x,tangent.z);
 const line=mesh(new T.BoxGeometry(width,.025,.6),white,start.x,.035,start.z);line.rotation.y=heading;
 const car=new T.Group();scene.add(car);const paint=mat(0xc71e2e,.65,.24),glass=mat(0x182d3d,.45,.18),rubber=mat(0x151619),chrome=mat(0x9ba3ab,.8,.3);
 function bodyShape(){const rings=[[-2.35,.75,.48,.68],[-1.95,.96,.38,.92],[-.8,1,.38,1.02],[.85,1,.38,.95],[1.95,.91,.42,.78],[2.35,.72,.5,.64]];const v=[],idx=[];for(const [z,w,lo,hi] of rings)v.push(-w,lo,z,w,lo,z,w,hi-.13,z,w*.82,hi,z,-w*.82,hi,z,-w,hi-.13,z);for(let i=0;i<rings.length-1;i++)for(let j=0;j<6;j++){let a=i*6+j,b=i*6+(j+1)%6;idx.push(a,b,a+6,b,b+6,a+6)}for(let j=1;j<5;j++){idx.push(0,j+1,j);let a=(rings.length-1)*6;idx.push(a,a+j,a+j+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();paint.side=T.DoubleSide;mesh(g,paint,0,0,0,car)}
@@ -76,7 +76,12 @@ let photoDistance=8;addEventListener('keydown',e=>{if(!photoMode)return;if(e.cod
 const renderWeather=renderer.render.bind(renderer);renderer.render=(sc,cam)=>{if(photoMode){photoAngle+=((keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0))*.025;photoDistance=clamp(photoDistance+((keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0))*.12,3,25);cam.position.set(x+Math.sin(photoAngle)*photoDistance,2.5,z+Math.cos(photoAngle)*photoDistance);cam.lookAt(x,.8,z)}renderWeather(sc,cam)};
 const modeSelect=document.createElement('select');modeSelect.innerHTML='<option value="circuit">Circuit race</option><option value="drift">Drift challenge</option><option value="sprint">402 m circuit sprint</option>';panel.append(' Event ',modeSelect);modeSelect.onchange=()=>{raceMode=modeSelect.value;reset()};
 const assist=document.createElement('input');assist.type='checkbox';assist.checked=true;const assistLabel=document.createElement('label');assistLabel.append(assist,' Traction assist');panel.append(assistLabel);
+
+const tracks=[{name:'Ridgeway Circuit',points:[[-110,-80],[0,-115],[130,-65],[145,40],[65,105],[-20,65],[-105,115],[-155,20]]},{name:'Westfield Speedway',points:[[-150,-65],[0,-95],[150,-65],[185,0],[150,65],[0,95],[-150,65],[-185,0]]},{name:'Summit Technical',points:[[-120,-110],[20,-120],[120,-80],[65,-15],[145,55],[60,120],[-20,55],[-140,110],[-175,0]]}];
+const trackSelect=document.createElement('select');trackSelect.innerHTML=tracks.map((t,i)=>'<option value="'+i+'">'+t.name+'</option>').join('');panel.append(' Track ',trackSelect);
+trackSelect.onchange=()=>{const i=Number(trackSelect.value);curve=new T.CatmullRomCurve3(tracks[i].points.map(([x,z])=>new T.Vector3(x,0,z)),true,'centripetal');pts=curve.getSpacedPoints(N);length=curve.getLength();for(const m of trackMeshes){scene.remove(m);m.geometry.dispose()}trackMeshes.length=0;strip(0,width,asphalt,.015);strip(-6.1,.16,white,.025);strip(6.1,.16,white,.025);strip(-6.8,1,red,.02);strip(6.8,1,red,.02);start=pts[0];tangent=curve.getTangentAt(0);heading=Math.atan2(tangent.x,tangent.z);line.position.set(start.x,.035,start.z);line.rotation.y=heading;stand.visible=i===0;for(const rail of rails)rail.visible=i===0;for(const o of scene.children){if(o.isMesh&&(o.geometry===treeGeo||o.geometry===trunkGeo))o.visible=nearest(o.position.x,o.position.z).d>18}best=Infinity;reset();$('error').textContent=tracks[i].name};
 applyCar();refreshGarage();reset();requestAnimationFrame(frame);
+
 
 
 
