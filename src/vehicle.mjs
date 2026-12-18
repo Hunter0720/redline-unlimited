@@ -48,3 +48,13 @@ export function suspensionAxis(position,velocity,target,dt){
  velocity+=(omega*omega*(target-position)-2*damping*omega*velocity)*dt;
  return {position:position+velocity*dt,velocity};
 }
+
+export function axleBalance(loads,limit,longitudinal,lateral,awd=false,hand=false){
+ const front=loads.fl+loads.fr,rear=loads.rl+loads.rr;
+ const capacity=(a,b)=>limit*.25*(Math.pow(4*a,.9)+Math.pow(4*b,.9));
+ const frontLong=longitudinal<0?longitudinal*.68:awd?longitudinal*.45:0;
+ const rearLong=longitudinal-frontLong;
+ const frontUse=Math.hypot(frontLong,lateral*.54)/Math.max(.01,capacity(loads.fl,loads.fr));
+ const rearUse=Math.hypot(rearLong,lateral*.46)/Math.max(.01,capacity(loads.rl,loads.rr)*(hand?.55:1));
+ return {frontUse,rearUse,understeer:clamp((frontUse-.85)*.7,0,.45),oversteer:clamp((rearUse-.85)*.65,0,.5)};
+}
