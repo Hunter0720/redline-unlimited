@@ -28,3 +28,7 @@ const review=analyzeRun([{test:'Dry skidpad',testTime:.1,frontDelivered:1.1,fps:
 
 import {axleSlip,yawResponse} from '../src/vehicle.mjs';
 assert.equal(axleSlip(0,0,0,0).valid,false);assert.equal(axleSlip(20,0,0,0).frontSlip,0);assert(Math.abs(axleSlip(20,2,.3,.1).frontSlip+axleSlip(20,-2,-.3,-.1).frontSlip)<1e-9);assert(yawResponse(0,1,20,0,1/120,false).rate<1);
+
+import {limitVelocity} from '../src/vehicle.mjs';
+for(const limit of [4,7,10])for(const dt of [1/120,.1])for(const x of [-40,0,40]){const m=limitVelocity(20,3,x,20,limit,dt);assert(Math.hypot(m.vx-20,m.vz-3)<=limit*dt+1e-9);assert(Math.hypot(m.ax,m.az)<=limit+1e-9);}
+const independent=analyzeRun([{test:'motion',testTime:.1,vx:0,vz:0,fps:60},{test:'motion',testTime:.2,vx:2,vz:0,fps:60}],[{name:'motion',duration:.2,completed:true}])[0];assert(independent.peakVelocityG>2);assert(independent.flags.includes('Independent velocity acceleration exceeds threshold'));
