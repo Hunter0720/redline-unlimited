@@ -14,7 +14,9 @@ export function chassisStep(s, car, command, assists, road, dt) {
   s.transfer = { rearward: transfer, frontRightward: frontSide, rearRightward: rearSide };
   const direction = Math.sign(s.gear);
   const spin = Math.max(direction*s.wheels[2].slipRatio,direction*s.wheels[3].slipRatio);
-  const cut = assists.tc ? clamp((spin-.09)*4.2,0,.96) : 0;
+  const rolling = clamp(Math.abs(s.u)/car.tcBlendSpeed,0,1);
+  const slipTarget = car.tcLaunchSlip + rolling*(car.tcRollingSlip-car.tcLaunchSlip);
+  const cut = assists.tc ? clamp((spin-slipTarget)*car.tcGain,0,.96) : 0;
   s.throttleApplied = command.throttle*(1-cut);
   const torque = drive(s,car,s.throttleApplied,dt);
   const speed = Math.hypot(s.u,s.v);
@@ -33,7 +35,7 @@ export function chassisStep(s, car, command, assists, road, dt) {
     fx += bodyX;
     fy += bodyY;
     moment += w.x*bodyY-w.y*bodyX;
-    w.stabilityCommand = stabilityBrake(assists.esc,s.yawRate,s.u,command.applied,w,car);
+    w.stabilityCommand = stabilityBrake(assists.esc,s.yawRate,s.u,command.applied,w,car,command.throttle);
     const pressure = Math.max(command.brake,w.stabilityCommand);
     const locking = -Math.sign(u)*w.slipRatio;
     w.absFactor = assists.abs && Math.abs(u)>1.2 ? clamp(1-(locking-.10)*6,0,1) : 1;
