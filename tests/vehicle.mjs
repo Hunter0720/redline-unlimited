@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';
+import {steering,cornering,pilotCommand} from '../src/vehicle.mjs';
+assert(steering(0,1,40,1/120)<0);
+assert(steering(0,-1,40,1/120)>0);
+assert(cornering(40,.4,9.81,true)>cornering(40,.4,9.81,false));
+assert.equal(cornering(0,.4,9.81,true),0);
+const c=pilotCommand({x:0,z:0,h:0,speed:0,point:{x:0,z:10},direction:{dot:()=>1},future:{},look:10});assert.equal(c.throttle,1);assert.equal(c.brake,0);console.log('Vehicle math checks passed');
